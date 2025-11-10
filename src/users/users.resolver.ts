@@ -6,6 +6,9 @@ import { GetUsersAgrs } from "./dto/args/get-users.args";
 import { CreateUserInput } from "./dto/input/create-user.input";
 import { UpdateUserInput } from "./dto/input/update-user.input";
 import { DeleteUserInput } from "./dto/input/delete-user.input";
+import { UseGuards } from "@nestjs/common";
+import { GqlAuthGuard } from "src/auth/guards/gql-auth.guard";
+import { CurrentUser } from "src/auth/current-user.decorator";
 
 @Resolver(()=> User)
 export class UsersResolver {
@@ -15,7 +18,9 @@ export class UsersResolver {
     ) {}
 
     @Query(() => User, { name: 'user', nullable: true })
-    getUser(@Args() getUserArgs: GetUserAgrs): User {
+    @UseGuards(GqlAuthGuard)
+    getUser(@CurrentUser() user: User, @Args() getUserArgs: GetUserAgrs): User {
+        //console.log(user);
         return this.userService.getUser(getUserArgs) ;
     }
 
